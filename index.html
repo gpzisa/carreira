@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+        const errorDiv = document.createElement('div');
+        errorDiv.style.position = 'fixed';
+        errorDiv.style.top = '0';
+        errorDiv.style.left = '0';
+        errorDiv.style.width = '100%';
+        errorDiv.style.backgroundColor = 'red';
+        errorDiv.style.color = 'white';
+        errorDiv.style.zIndex = '999999';
+        errorDiv.style.padding = '10px';
+        errorDiv.style.fontFamily = 'monospace';
+        errorDiv.style.fontSize = '14px';
+        errorDiv.innerHTML = '<strong>JS ERROR:</strong> ' + message + ' at ' + source + ':' + lineno + ':' + colno + (error ? '<br>' + error.stack : '');
+        document.body.appendChild(errorDiv);
+    };
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumo ao Estrelato - Super Futebol RPG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.0.7">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <h1 id="app-title" data-i18n="appTitle">Rumo ao Estrelato</h1>
+            <div class="language-dropdown" id="languageDropdown" style="display: none;">
+                <button class="dropdown-trigger" id="langDropdownTrigger" title="Mudar Idioma">
+                    <svg class="global-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span class="lang-name-long">Português</span>
+                    <span class="lang-name-short">PT</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="dropdown-menu" id="langDropdownMenu">
+                    <button class="dropdown-item active" data-lang="pt">
+                        <span class="lang-badge">PT</span>
+                        <span>Português</span>
+                    </button>
+                    <button class="dropdown-item" data-lang="en">
+                        <span class="lang-badge">EN</span>
+                        <span>English</span>
+                    </button>
+                    <button class="dropdown-item" data-lang="es">
+                        <span class="lang-badge">ES</span>
+                        <span>Español</span>
+                    </button>
+                    <button class="dropdown-item" data-lang="ja">
+                        <span class="lang-badge">JA</span>
+                        <span>日本語</span>
+                    </button>
+                    <button class="dropdown-item" data-lang="zh">
+                        <span class="lang-badge">ZH</span>
+                        <span>简体中文</span>
+                    </button>
+                </div>
+            </div>
+            <p id="app-subtitle" class="app-subtitle">Etapa 1: Gire a roleta para descobrir em qual continente você irá nascer!</p>
+        </header>
+
+        <!-- Persistent Gameplay HUD -->
+        <div class="hud-bar" id="game-hud" style="display: none;">
+            <div class="hud-item hud-team">
+                <span class="hud-label" data-i18n="hudTeam">TIME ATUAL</span>
+                <div class="hud-value-wrapper">
+                    <span class="hud-team-emoji" id="hud-team-emoji">⚽</span>
+                    <span class="hud-val" id="hud-team-name">Pendente</span>
+                </div>
+            </div>
+            <div class="hud-item hud-ovr">
+                <span class="hud-label">OVERALL</span>
+                <span class="hud-val highlight" id="hud-player-ovr">--</span>
+            </div>
+            <div class="hud-item hud-age">
+                <span class="hud-label" data-i18n="hudAge">IDADE</span>
+                <span class="hud-val" id="hud-player-age">--</span>
+            </div>
+            <div class="hud-item hud-position">
+                <span class="hud-label" data-i18n="hudPosition">POSIÇÃO</span>
+                <span class="hud-val" id="hud-player-position">Pendente</span>
+            </div>
+        </div>
+
+        <div class="game-layout">
+            <!-- Left Column: The Roulette Wheel -->
+            <div class="wheel-section">
+                <div class="roulette-wrapper">
+                    <!-- Outer glowing ring -->
+                    <div class="roulette-glow"></div>
+                    
+                    <!-- The Pointer -->
+                    <div class="roulette-pointer">
+                        <svg viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15 40L30 10C30 4.47715 25.5228 0 20 0H10C4.47715 0 0 4.47715 0 10L15 40Z" fill="url(#pointer-grad)"/>
+                            <defs>
+                                <linearGradient id="pointer-grad" x1="15" y1="0" x2="15" y2="40" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="50%" stop-color="#cbd5e1" />
+                                    <stop offset="100%" stop-color="#94a3b8" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- The Wheel Canvas -->
+                    <div class="wheel-outer">
+                        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+                    </div>
+
+                    <!-- Center Spin Button -->
+                    <button id="spinBtn" class="spin-button">
+                        <span>GIRAR</span>
+                    </button>
+                </div>
+                
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span id="statusText">Aguardando giro do continente...</span>
+                </div>
+
+                <!-- Mobile Quick Stats Panel (Visible only on Mobile) -->
+                <div class="mobile-quick-stats-container">
+                    <div class="mobile-quick-stats-track">
+                        <div class="quick-stat-card" id="m-box-origin">
+                            <span class="m-stat-icon">📍</span>
+                            <span class="m-stat-label">Origem</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-height">
+                            <span class="m-stat-icon">📏</span>
+                            <span class="m-stat-label">Altura</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-age">
+                            <span class="m-stat-icon">🎂</span>
+                            <span class="m-stat-label">Estreia</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-current-age">
+                            <span class="m-stat-icon">📅</span>
+                            <span class="m-stat-label">Idade</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-position">
+                            <span class="m-stat-icon">⚽</span>
+                            <span class="m-stat-label">Posição</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-seasons">
+                            <span class="m-stat-icon">💎</span>
+                            <span class="m-stat-label">Classe</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-clubs">
+                            <span class="m-stat-icon">📈</span>
+                            <span class="m-stat-label">Modif.</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-speed">
+                            <span class="m-stat-icon">⚡</span>
+                            <span class="m-stat-label">VEL/REA</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-finishing">
+                            <span class="m-stat-icon">🎯</span>
+                            <span class="m-stat-label">FIN/IMP</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-dribbling">
+                            <span class="m-stat-icon">🌀</span>
+                            <span class="m-stat-label">DRI/ELS</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-passing">
+                            <span class="m-stat-icon">📐</span>
+                            <span class="m-stat-label">Passe</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-strength">
+                            <span class="m-stat-icon">💪</span>
+                            <span class="m-stat-label">Força</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                        <div class="quick-stat-card" id="m-box-defending">
+                            <span class="m-stat-icon">🛡️</span>
+                            <span class="m-stat-label">Defesa</span>
+                            <span class="m-stat-val">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results Sidebar -->
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Sua Nova Vida</h3>
+                
+                <!-- Navegação por Abas -->
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="tab-stats" data-i18n="tabStats">📋 Atributos</button>
+                    <button class="tab-btn" data-tab="tab-timeline" data-i18n="tabTimeline">📈 Carreira</button>
+                    <button class="tab-btn" data-tab="tab-references" data-i18n="tabReferences">📊 Tabelas</button>
+                </div>
+                
+                <!-- Aba 1: Estatísticas e Atributos -->
+                <div class="tab-content active" id="tab-stats">
+                    <div class="result-boxes-container">
+                        <!-- Box 1: Continent -->
+                        <div class="result-box" id="box-continent">
+                            <div class="box-header">
+                                <span class="box-icon">🌍</span>
+                                <span class="box-label">Continente</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 2: Country -->
+                        <div class="result-box" id="box-country">
+                            <div class="box-header">
+                                <span class="box-icon">📍</span>
+                                <span class="box-label">País Natal</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 3: Height -->
+                        <div class="result-box" id="box-height">
+                            <div class="box-header">
+                                <span class="box-icon">📏</span>
+                                <span class="box-label">Altura</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 4: Pro Age -->
+                        <div class="result-box" id="box-age">
+                            <div class="box-header">
+                                <span class="box-icon">🎂</span>
+                                <span class="box-label">Estreou Pro</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 4b: Current Age -->
+                        <div class="result-box" id="box-current-age">
+                            <div class="box-header">
+                                <span class="box-icon">📅</span>
+                                <span class="box-label">Idade Atual</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                                                <!-- Box 5: Football Position -->
+                        <div class="result-box" id="box-position">
+                            <div class="box-header">
+                                <span class="box-icon">⚽</span>
+                                <span class="box-label">Posição</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 12: Classe Social -->
+                        <div class="result-box" id="box-seasons">
+                            <div class="box-header">
+                                <span class="box-icon">💎</span>
+                                <span class="box-label" data-i18n="boxSeasons">Classe Social</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 13: Modificador -->
+                        <div class="result-box" id="box-clubs">
+                            <div class="box-header">
+                                <span class="box-icon">📈</span>
+                                <span class="box-label" data-i18n="boxClubs">Modificador</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 6: Speed -->
+                        <div class="result-box" id="box-speed">
+                            <div class="box-header">
+                                <span class="box-icon">⚡</span>
+                                <span class="box-label">Velocidade</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 7: Finishing -->
+                        <div class="result-box" id="box-finishing">
+                            <div class="box-header">
+                                <span class="box-icon">🎯</span>
+                                <span class="box-label">Finalização</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 8: Dribbling -->
+                        <div class="result-box" id="box-dribbling">
+                            <div class="box-header">
+                                <span class="box-icon">🌀</span>
+                                <span class="box-label">Drible</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 9: Passing -->
+                        <div class="result-box" id="box-passing">
+                            <div class="box-header">
+                                <span class="box-icon">📐</span>
+                                <span class="box-label">Passe</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 10: Strength -->
+                        <div class="result-box" id="box-strength">
+                            <div class="box-header">
+                                <span class="box-icon">💪</span>
+                                <span class="box-label">Força</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+
+                        <!-- Box 11: Defending -->
+                        <div class="result-box" id="box-defending">
+                            <div class="box-header">
+                                <span class="box-icon">🛡️</span>
+                                <span class="box-label">Defesa</span>
+                            </div>
+                            <div class="box-body">
+                                <div class="box-placeholder">Pendente</div>
+                                <div class="box-value hidden">-</div>
+                            </div>
+                            <div class="box-glow"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba 2: Linha do Tempo da Carreira -->
+                <div class="tab-content hidden" id="tab-timeline">
+                    <div class="timeline-section" id="timelineSection" style="margin-top: 0;">
+                        <h4 class="timeline-section-title">Linha do Tempo da Carreira</h4>
+                        <div class="timeline-container" id="timelineContainer">
+                            <div class="timeline-placeholder">Aguardando início da carreira...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba 3: Tabelas de Referência -->
+                <div class="tab-content hidden" id="tab-references">
+                    <div id="no-table-placeholder" class="timeline-placeholder" style="padding: 2.5rem 1rem;">
+                        Nenhuma tabela ativa no momento. As tabelas de raridades e temporadas aparecerão aqui automaticamente durante os seus respectivos sorteios.
+                    </div>
+
+                    <!-- Unified 10-level Rarity Table -->
+                    <div class="speed-table-section hidden" id="speedTableSection" style="margin-top: 0;">
+                        <h4 class="table-title">Tabela de Raridades de Atributos</h4>
+                        <table class="speed-rarity-table">
+                            <thead>
+                                <tr>
+                                    <th>Nível</th>
+                                    <th>Chance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="row-speed-0" class="rarity-common">
+                                    <td>1/10 - Extremamente Ruim</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr id="row-speed-1" class="rarity-common">
+                                    <td>2/10 - Muito Ruim</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr id="row-speed-2" class="rarity-uncommon">
+                                    <td>3/10 - Ruim</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr id="row-speed-3" class="rarity-uncommon">
+                                    <td>4/10 - Mediano</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr id="row-speed-4" class="rarity-medium">
+                                    <td>5/10 - Bom</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr id="row-speed-5" class="rarity-rare">
+                                    <td>6/10 - Muito Bom</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr id="row-speed-6" class="rarity-epic">
+                                    <td>7/10 - Excelente</td>
+                                    <td>8%</td>
+                                </tr>
+                                <tr id="row-speed-7" class="rarity-legendary">
+                                    <td>8/10 - Classe Mundial</td>
+                                    <td>4%</td>
+                                </tr>
+                                <tr id="row-speed-8" class="rarity-mythic">
+                                    <td>9/10 - Lendário</td>
+                                    <td>2.5%</td>
+                                </tr>
+                                <tr id="row-speed-9" class="rarity-divine">
+                                    <td>10/10 - Rank GOAT</td>
+                                    <td>1.5%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Seasons Table Section (shown dynamically during Step 11) -->
+                    <div class="speed-table-section hidden" id="seasonsTableSection" style="margin-top: 0;">
+                        <h4 class="table-title">Jogou Quantas Temporadas</h4>
+                        <table class="speed-rarity-table">
+                            <thead>
+                                <tr>
+                                    <th>Temporadas</th>
+                                    <th>Classificação da Carreira</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="row-season-0">
+                                    <td>10 Temporadas</td>
+                                    <td>Carreira Curta & Foco Intenso</td>
+                                </tr>
+                                <tr id="row-season-1">
+                                    <td>11 Temporadas</td>
+                                    <td>Carreira Concisa</td>
+                                </tr>
+                                <tr id="row-season-2">
+                                    <td>12 Temporadas</td>
+                                    <td>Carreira Equilibrada</td>
+                                </tr>
+                                <tr id="row-season-3">
+                                    <td>13 Temporadas</td>
+                                    <td>Carreira Madura</td>
+                                </tr>
+                                <tr id="row-season-4">
+                                    <td>14 Temporadas</td>
+                                    <td>Carreira Duradoura</td>
+                                </tr>
+                                <tr id="row-season-5">
+                                    <td>15 Temporadas</td>
+                                    <td>Veterano de Respeito</td>
+                                </tr>
+                                <tr id="row-season-6">
+                                    <td>16 Temporadas</td>
+                                    <td>Carreira Consagrada</td>
+                                </tr>
+                                <tr id="row-season-7">
+                                    <td>17 Temporadas</td>
+                                    <td>Longeva & Vitoriosa</td>
+                                </tr>
+                                <tr id="row-season-8">
+                                    <td>18 Temporadas</td>
+                                    <td>Lenda dos Gramados</td>
+                                </tr>
+                                <tr id="row-season-9">
+                                    <td>19 Temporadas</td>
+                                    <td>Carreira Histórica</td>
+                                </tr>
+                                <tr id="row-season-10">
+                                    <td>20 Temporadas</td>
+                                    <td>Longevidade Lendária (GOAT)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <button id="resetJourneyBtn" class="btn-secondary" disabled style="margin-top: 0.4rem;" data-i18n="resetJourneyBtn">
+                    Reiniciar Jornada
+                </button>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <p id="footer-text">Rumo ao Estrelato © 2026. O mais completo simulador RPG de carreira futebolística.</p>
+            <p class="credits-tag" style="font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.4rem; letter-spacing: 2px; font-weight: 600;">MADE BY @TAVVU99 WITH ANTIGRAVITY</p>
+        </footer>
+    </div>
+
+    <!-- Final Result Modal -->
+    <div id="resultModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-badge" data-i18n="modalBadge">Biografia Declarada</span>
+            </div>
+            <div class="modal-body">
+                <p class="modal-lead" data-i18n="modalLead">Parabéns! Sua carreira lendária foi traçada:</p>
+                
+                <!-- PÔSTER DE COMPARTILHAMENTO UNIFICADO (PRINT INTEGRADO) -->
+                <div class="share-section" id="finalShareSection">
+                    <!-- Coluna do Card do FIFA -->
+                    <div class="card-column">
+                        <div id="fifaCardContainer"></div>
+                    </div>
+                    
+                    <!-- Coluna do Dashboard Consolidado de Estatísticas (Ultra-Compacto) -->
+                    <div class="dashboard-column">
+                        <div class="career-dashboard-card">
+                            <div class="dashboard-header">
+                                <div class="dashboard-badge-row">
+                                    <span class="dashboard-badge" data-i18n="dashboardBadge">Resumo da Carreira</span>
+                                    <span class="dashboard-ovr-badge" id="dashboardOvrBadge">OVR --</span>
+                                </div>
+                                <!-- Input plano para edição de nome amigável e acessível, com indicador de lápis -->
+                                <div class="dashboard-name-edit-container">
+                                    <input type="text" class="dashboard-name-input" id="dashboardPlayerNameInput" value="" placeholder="DIGITE SEU NOME" maxlength="14" autocomplete="off" spellcheck="false" />
+                                    <span class="edit-icon-indicator" title="Clique para editar seu nome">✏️</span>
+                                </div>
+                                <div class="dashboard-player-meta">
+                                    <span id="dashboardPlayerPosition">-</span>
+                                    <span class="dashboard-meta-divider">•</span>
+                                    <span id="dashboardPlayerOrigin">-</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Grid com 6 Estatísticas de Prestígio Consolidadas da Carreira -->
+                            <div class="dashboard-grid">
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="tabTimeline">Carreira</span>
+                                    <span id="summaryCareer" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="summaryStats">Gols & Assistências</span>
+                                    <span id="summaryStats" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="summaryBallonDor">Bolas de Ouro</span>
+                                    <span id="summaryBallonDor" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="sectionTitleTrophies">Títulos por Clubes</span>
+                                    <span id="summaryClubTrophies" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="summarySelection">Títulos por Seleção</span>
+                                    <span id="summaryNationalTrophies" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="lblHeightAge">Altura & Estreia</span>
+                                    <span id="summaryHeightAge" class="dashboard-val">-</span>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="lblMarketValue">Valor de Mercado (Auge)</span>
+                                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                        <span id="summaryMarketValue" class="dashboard-val">-</span>
+                                        <button id="currencyToggleBtn" class="btn-currency-toggle" style="padding: 0.15rem 0.4rem; font-size: 0.65rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #4ade80; cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 600; transition: all 0.2s;" title="Converter Moeda (EUR / BRL)">R$</button>
+                                    </div>
+                                </div>
+                                <div class="dashboard-item">
+                                    <span class="dashboard-label" data-i18n="lblRetirement">Aposentadoria</span>
+                                    <span id="summaryRetirement" class="dashboard-val">-</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Rodapé do Poster para Branding e Créditos -->
+                            <div class="dashboard-footer-branding">
+                                <span class="branding-logo">⚡ RUMO AO ESTRELATO</span>
+                                <span class="branding-author">MADE BY @TAVVU99 WITH ANTIGRAVITY</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SEÇÃO DETALHADA DE CLUBES E TÍTULOS (ROLÁVEL E AMPLA) -->
+                <div class="details-section">
+                    <!-- Coluna da Galeria Detalhada de Títulos (Expandida para ocupar a largura total) -->
+                    <div class="trophies-column" style="width: 100%;">
+                        <h4 class="section-title">
+                            <span class="section-icon">🏆</span>
+                            <span data-i18n="sectionTitleTrophies">Clubes, Seleção & Títulos</span>
+                        </h4>
+                        <div id="modalTrophiesGallery"></div>
+                    </div>
+                </div>
+
+                <!-- Elementos legados ocultos para retrocompatibilidade total com as atribuições JS originais -->
+                <div class="legacy-hidden-fields" style="display: none;">
+                    <p id="destinyStory"></p>
+                    <span id="summaryContinent"></span>
+                    <span id="summaryCountry"></span>
+                    <span id="summaryHeight"></span>
+                    <span id="summaryAge"></span>
+                    <span id="summaryPosition"></span>
+                    <span id="summarySpeed"></span>
+                    <span id="summaryFinishing"></span>
+                    <span id="summaryDribbling"></span>
+                    <span id="summaryPassing"></span>
+                    <span id="summaryStrength"></span>
+                    <span id="summaryDefending"></span>
+                    <span id="summarySeasons"></span>
+                    <span id="summaryClubs"></span>
+                    <span id="summarySelection"></span>
+                    <span id="summaryWorldCup"></span>
+                    <span id="summaryContinentalSelection"></span>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; gap: 1rem; width: 100%; margin-top: 1rem;">
+                <button id="viewJourneyBtn" class="btn-primary" style="flex: 1; margin: 0;" data-i18n="viewJourneyBtn">Ver Trajetória</button>
+                <button id="closeModalBtn" class="btn-secondary" style="flex: 1; margin: 0; padding: 0.85rem 1.8rem; border-radius: 10px;" data-i18n="closeModalBtn">Nova Carreira</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+    <!-- Version indicator badge -->
+    <div class="version-badge">v5</div>
+
+    <script src="translations.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+</body>
+</html>
